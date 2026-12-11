@@ -6,14 +6,14 @@ import com.google.cloud.bigquery.WriteChannelConfiguration;
 import org.apache.parquet.hadoop.metadata.CompressionCodecName;
 import org.junit.jupiter.api.Test;
 import org.springframework.batch.extensions.bigquery.common.NameUtils;
-import org.springframework.batch.extensions.bigquery.common.generated.PersonAvroDto;
 import org.springframework.batch.extensions.bigquery.common.PersonDto;
 import org.springframework.batch.extensions.bigquery.common.ResultVerifier;
 import org.springframework.batch.extensions.bigquery.common.TestConstants;
-import org.springframework.batch.extensions.bigquery.emulator.writer.base.EmulatorBaseItemWriterTest;
+import org.springframework.batch.extensions.bigquery.common.generated.PersonAvroDto;
+import org.springframework.batch.extensions.bigquery.emulator.base.EmulatorBaseTest;
 import org.springframework.batch.extensions.bigquery.writer.loadjob.parquet.BigQueryLoadJobParquetItemWriter;
 
-class EmulatorBigQueryLoadJobParquetItemWriterTest extends EmulatorBaseItemWriterTest {
+class EmulatorBigQueryLoadJobParquetItemWriterTest extends EmulatorBaseTest {
 
 	@Test
 	void testWrite_GenericRecord() throws Exception {
@@ -29,6 +29,7 @@ class EmulatorBigQueryLoadJobParquetItemWriterTest extends EmulatorBaseItemWrite
 		writer.setBigQuery(bigQuery);
 		writer.setWriteChannelConfig(config);
 		writer.setCodecName(CompressionCodecName.UNCOMPRESSED);
+		writer.afterPropertiesSet();
 
 		writer.write(TestConstants.AVRO_GENERIC_CHUNK);
 
@@ -49,6 +50,7 @@ class EmulatorBigQueryLoadJobParquetItemWriterTest extends EmulatorBaseItemWrite
 		writer.setBigQuery(bigQuery);
 		writer.setWriteChannelConfig(config);
 		writer.setCodecName(CompressionCodecName.UNCOMPRESSED);
+		writer.afterPropertiesSet();
 
 		writer.write(TestConstants.AVRO_GENERATED_CHUNK);
 

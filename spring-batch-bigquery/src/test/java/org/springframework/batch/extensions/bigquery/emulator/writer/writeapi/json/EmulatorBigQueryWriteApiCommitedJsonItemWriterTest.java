@@ -13,19 +13,20 @@ import org.springframework.batch.extensions.bigquery.common.NameUtils;
 import org.springframework.batch.extensions.bigquery.common.PersonDto;
 import org.springframework.batch.extensions.bigquery.common.ResultVerifier;
 import org.springframework.batch.extensions.bigquery.common.TestConstants;
-import org.springframework.batch.extensions.bigquery.emulator.writer.base.EmulatorBaseItemWriterTest;
+import org.springframework.batch.extensions.bigquery.emulator.base.EmulatorBaseTest;
 import org.springframework.batch.extensions.bigquery.writer.writeapi.json.BigQueryWriteApiCommitedJsonItemWriter;
 import org.springframework.batch.infrastructure.item.Chunk;
 import org.springframework.batch.infrastructure.item.json.JacksonJsonObjectMarshaller;
 
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.TimeUnit;
 
-class EmulatorBigQueryWriteApiCommitedJsonItemWriterTest extends EmulatorBaseItemWriterTest {
+class EmulatorBigQueryWriteApiCommitedJsonItemWriterTest extends EmulatorBaseTest {
 
 	@Test
 	void testWrite() throws Exception {
-		AtomicBoolean consumerCalled = new AtomicBoolean();
+		CountDownLatch latch = new CountDownLatch(1);
 		TableId tableId = TableId.of(TestConstants.PROJECT, TestConstants.DATASET,
 				NameUtils.generateTableName(TestConstants.JSON));
 		TableDefinition tableDefinition = StandardTableDefinition.of(PersonDto.getBigQuerySchema());
@@ -44,15 +45,16 @@ class EmulatorBigQueryWriteApiCommitedJsonItemWriterTest extends EmulatorBaseIte
 
 			@Override
 			public void onSuccess(AppendRowsResponse result) {
-				consumerCalled.set(true);
+				latch.countDown();
 			}
 		});
 		writer.setExecutor(Executors.newSingleThreadExecutor());
+		writer.afterPropertiesSet();
 
 		writer.write(expected);
 
 		ResultVerifier.verifyJavaRecordTableResult(expected, bigQuery.listTableData(tableId));
-		Assertions.assertTrue(consumerCalled.get());
+		Assertions.assertTrue(latch.await(100L, TimeUnit.MILLISECONDS));
 	}
 
 }

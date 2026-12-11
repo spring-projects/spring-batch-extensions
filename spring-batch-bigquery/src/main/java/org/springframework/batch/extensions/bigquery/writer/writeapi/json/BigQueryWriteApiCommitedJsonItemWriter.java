@@ -47,7 +47,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * @param <T> your DTO type
  * @author Volodymyr Perebykivskyi
  * @see <a href="https://en.wikipedia.org/wiki/JSON">JSON</a>
- * @see <a href="https://cloud.google.com/bigquery/docs/write-api#committed_type">Commited
+ * @see <a href=
+ * "https://docs.cloud.google.com/bigquery/docs/write-api-grpc#committed_type">Commited
  * type storage write API</a>
  * @since 0.2.0
  */

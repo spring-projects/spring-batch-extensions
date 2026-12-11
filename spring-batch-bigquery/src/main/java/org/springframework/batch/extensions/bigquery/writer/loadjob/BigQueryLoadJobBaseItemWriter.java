@@ -144,6 +144,9 @@ public abstract class BigQueryLoadJobBaseItemWriter<T> implements ItemWriter<T>,
 		try (final var outputStream = new ByteArrayOutputStream()) {
 			final List<byte[]> bytes = convertObjectsToByteArrays(items);
 
+			// FIXME in case of parquet there is exception and list is empty but bigQuery
+			// still sends request to write
+
 			for (final byte[] byteArray : bytes) {
 				outputStream.write(byteArray);
 			}
@@ -211,7 +214,6 @@ public abstract class BigQueryLoadJobBaseItemWriter<T> implements ItemWriter<T>,
 		Assert.isTrue(!isBigtable(), "Google BigTable is not supported");
 		Assert.isTrue(!isGoogleSheets(), "Google Sheets is not supported");
 		Assert.isTrue(!isDatastore(), "Google Datastore is not supported");
-		Assert.isTrue(!isParquet(), "Parquet is not supported");
 		Assert.isTrue(!isOrc(), "Orc is not supported");
 		Assert.isTrue(!isAvro(), "Avro is not supported");
 		Assert.isTrue(!isIceberg(), "Iceberg is not supported");
@@ -241,10 +243,6 @@ public abstract class BigQueryLoadJobBaseItemWriter<T> implements ItemWriter<T>,
 
 	private boolean isAvro() {
 		return FormatOptions.avro().getType().equals(this.writeChannelConfig.getFormat());
-	}
-
-	private boolean isParquet() {
-		return FormatOptions.parquet().getType().equals(this.writeChannelConfig.getFormat());
 	}
 
 	private boolean isOrc() {

@@ -20,13 +20,13 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class NameUtils {
 
-	private static final String DASH = "-";
+	private static final String UNDERSCORE = "_";
 
 	private NameUtils() {
 	}
 
 	public static String generateTableName(String testType) {
-		return testType + DASH + ThreadLocalRandom.current().nextInt(100);
+		return testType + UNDERSCORE + ThreadLocalRandom.current().nextInt(100);
 	}
 
 }

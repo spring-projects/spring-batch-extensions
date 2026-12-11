@@ -1,6 +1,7 @@
 package org.springframework.batch.extensions.bigquery.writer.loadjob.parquet;
 
 import org.apache.avro.Schema;
+import org.apache.avro.generic.GenericData;
 import org.apache.avro.generic.GenericRecord;
 import org.apache.parquet.avro.AvroParquetWriter;
 import org.apache.parquet.hadoop.ParquetFileWriter;
@@ -65,6 +66,7 @@ public class BigQueryLoadJobParquetItemWriter extends BigQueryLoadJobBaseItemWri
 				.withSchema(this.schema)
 				.withWriteMode(ParquetFileWriter.Mode.OVERWRITE)
 				.withCompressionCodec(this.codecName)
+				.withDataModel(GenericData.get())
 				.build();
 
 			try (writer) {

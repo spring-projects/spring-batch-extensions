@@ -1,39 +1,38 @@
-/*
- * Copyright 2002-2026 the original author or authors.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package org.springframework.batch.extensions.bigquery.emulator.reader;
 
-import com.google.cloud.bigquery.*;
+import com.google.cloud.bigquery.InsertAllRequest;
+import com.google.cloud.bigquery.QueryJobConfiguration;
+import com.google.cloud.bigquery.StandardTableDefinition;
+import com.google.cloud.bigquery.TableId;
+import com.google.cloud.bigquery.TableInfo;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.springframework.batch.extensions.bigquery.common.NameUtils;
 import org.springframework.batch.extensions.bigquery.common.PersonDto;
 import org.springframework.batch.extensions.bigquery.common.TestConstants;
-import org.springframework.batch.extensions.bigquery.emulator.reader.base.EmulatorBaseItemReaderTest;
+import org.springframework.batch.extensions.bigquery.emulator.base.EmulatorBaseTest;
 import org.springframework.batch.extensions.bigquery.reader.BigQueryQueryItemReader;
 import org.springframework.batch.extensions.bigquery.reader.builder.BigQueryQueryItemReaderBuilder;
 
-class EmulatorBigQueryItemReaderTest extends EmulatorBaseItemReaderTest {
+import java.util.List;
+import java.util.Map;
 
-	private static final TableId TABLE_ID = TableId.of(TestConstants.DATASET, TestConstants.CSV);
+class EmulatorBigQueryItemReaderTest extends EmulatorBaseTest {
+
+	private static String QUERY;
+
+	@BeforeAll
+	static void setupClass() {
+		String tableName = NameUtils.generateTableName(TestConstants.CSV);
+		QUERY = String.format("select p.name, p.age from %s.%s p order by p.name desc limit 2", TestConstants.DATASET,
+				tableName);
+		prepareData(tableName);
+	}
 
 	@Test
 	void testBatchReader() throws Exception {
-		QueryJobConfiguration jobConfiguration = QueryJobConfiguration
-			.newBuilder("SELECT p.name, p.age FROM spring_batch_extensions.csv p ORDER BY p.name LIMIT 2")
-			.setDestinationTable(TABLE_ID)
+		QueryJobConfiguration jobConfiguration = QueryJobConfiguration.newBuilder(QUERY)
 			.setPriority(QueryJobConfiguration.Priority.BATCH)
 			.build();
 
@@ -49,9 +48,8 @@ class EmulatorBigQueryItemReaderTest extends EmulatorBaseItemReaderTest {
 
 	@Test
 	void testInteractiveReader() throws Exception {
-		QueryJobConfiguration jobConfiguration = QueryJobConfiguration
-			.newBuilder("SELECT p.name, p.age FROM spring_batch_extensions.csv p ORDER BY p.name LIMIT 2")
-			.setDestinationTable(TABLE_ID)
+		QueryJobConfiguration jobConfiguration = QueryJobConfiguration.newBuilder(QUERY)
+			.setPriority(QueryJobConfiguration.Priority.INTERACTIVE)
 			.build();
 
 		BigQueryQueryItemReader<PersonDto> reader = new BigQueryQueryItemReaderBuilder<PersonDto>().bigQuery(bigQuery)
@@ -66,12 +64,23 @@ class EmulatorBigQueryItemReaderTest extends EmulatorBaseItemReaderTest {
 
 	private void verifyResult(BigQueryQueryItemReader<PersonDto> reader) throws Exception {
 		PersonDto actual1 = reader.read();
-		Assertions.assertEquals("Volodymyr", actual1.name());
-		Assertions.assertEquals(27, actual1.age());
+		Assertions.assertEquals(TestConstants.PERSON_1_NAME, actual1.name());
+		Assertions.assertEquals(TestConstants.PERSON_1_AGE, actual1.age());
 
 		PersonDto actual2 = reader.read();
-		Assertions.assertEquals("Oleksandra", actual2.name());
-		Assertions.assertEquals(26, actual2.age());
+		Assertions.assertEquals(TestConstants.PERSON_2_NAME, actual2.name());
+		Assertions.assertEquals(TestConstants.PERSON_2_AGE, actual2.age());
+	}
+
+	private static void prepareData(String tableName) {
+		List<InsertAllRequest.RowToInsert> rows = TestConstants.JAVA_RECORD_CHUNK.getItems()
+			.stream()
+			.map(pd -> InsertAllRequest.RowToInsert
+				.of(Map.of(TestConstants.NAME, pd.name(), TestConstants.AGE, pd.age())))
+			.toList();
+		bigQuery.create(TableInfo.of(TableId.of(TestConstants.DATASET, tableName),
+				StandardTableDefinition.of(PersonDto.getBigQuerySchema())))
+			.insert(rows);
 	}
 
 }

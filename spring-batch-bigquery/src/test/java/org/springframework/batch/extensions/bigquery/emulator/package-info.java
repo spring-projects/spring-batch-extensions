@@ -17,7 +17,9 @@
 /**
  * These tests are run against BigQuery emulator. It is the next test level after unit
  * tests. An attempt to cover integration with fake BigQuery.
+ * <a href="https://github.com/goccy/bigquery-emulator">Goccy emulator</a> was dropped due
+ * to the reason that it was not possible to cover all test scenarios.
  *
- * @see <a href="https://github.com/goccy/bigquery-emulator">GitHub</a>
+ * @see <a href="https://github.com/floci-io/floci-gcp">GitHub</a>
  */
 package org.springframework.batch.extensions.bigquery.emulator;

@@ -13,19 +13,20 @@ import org.springframework.batch.extensions.bigquery.common.NameUtils;
 import org.springframework.batch.extensions.bigquery.common.PersonDto;
 import org.springframework.batch.extensions.bigquery.common.ResultVerifier;
 import org.springframework.batch.extensions.bigquery.common.TestConstants;
-import org.springframework.batch.extensions.bigquery.emulator.writer.base.EmulatorBaseItemWriterTest;
+import org.springframework.batch.extensions.bigquery.emulator.base.EmulatorBaseTest;
 import org.springframework.batch.extensions.bigquery.writer.writeapi.json.BigQueryWriteApiPendingJsonItemWriter;
 import org.springframework.batch.infrastructure.item.Chunk;
 import org.springframework.batch.infrastructure.item.json.JacksonJsonObjectMarshaller;
 
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.TimeUnit;
 
-class EmulatorBigQueryWriteApiPendingJsonItemWriterTest extends EmulatorBaseItemWriterTest {
+class EmulatorBigQueryWriteApiPendingJsonItemWriterTest extends EmulatorBaseTest {
 
 	@Test
 	void testWrite() throws Exception {
-		AtomicBoolean consumerCalled = new AtomicBoolean();
+		CountDownLatch latch = new CountDownLatch(1);
 		TableId tableId = TableId.of(TestConstants.PROJECT, TestConstants.DATASET,
 				NameUtils.generateTableName(TestConstants.JSON));
 		TableDefinition tableDefinition = StandardTableDefinition.of(PersonDto.getBigQuerySchema());
@@ -44,7 +45,7 @@ class EmulatorBigQueryWriteApiPendingJsonItemWriterTest extends EmulatorBaseItem
 
 			@Override
 			public void onSuccess(AppendRowsResponse result) {
-				consumerCalled.set(true);
+				latch.countDown();
 			}
 		});
 		writer.setExecutor(Executors.newSingleThreadExecutor());
@@ -52,7 +53,7 @@ class EmulatorBigQueryWriteApiPendingJsonItemWriterTest extends EmulatorBaseItem
 		writer.write(expected);
 
 		ResultVerifier.verifyJavaRecordTableResult(expected, bigQuery.listTableData(tableId));
-		Assertions.assertTrue(consumerCalled.get());
+		Assertions.assertTrue(latch.await(100L, TimeUnit.MILLISECONDS));
 	}
 
 }

@@ -46,13 +46,17 @@ public final class TestConstants {
 
 	public static final String PARQUET = "parquet";
 
-	private static final String PERSON_1_NAME = "Volodymyr";
+	public static final String PERSON_1_NAME = "Volodymyr";
 
-	private static final int PERSON_1_AGE = 27;
+	public static final int PERSON_1_AGE = 27;
 
-	private static final String PERSON_2_NAME = "Oleksandra";
+	public static final String PERSON_2_NAME = "Oleksandra";
 
-	private static final int PERSON_2_AGE = 26;
+	public static final int PERSON_2_AGE = 26;
+
+	public static final String PERSON_3_NAME = "Ivan";
+
+	public static final int PERSON_3_AGE = 30;
 
 	public static final Converter<FieldValueList, PersonDto> PERSON_MAPPER = res -> new PersonDto(
 			res.get(NAME).getStringValue(), res.get(AGE).getNumericValue().intValue());

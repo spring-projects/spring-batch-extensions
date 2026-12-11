@@ -228,11 +228,6 @@ class BigQueryLoadJobBaseItemWriterTest extends AbstractBigQueryTest {
 		actual = Assertions.assertThrows(IllegalArgumentException.class, writer::afterPropertiesSet);
 		Assertions.assertEquals("Google Datastore is not supported", actual.getMessage());
 
-		// parquet
-		writer.setWriteChannelConfig(channelBuilder.setFormatOptions(FormatOptions.parquet()).build());
-		actual = Assertions.assertThrows(IllegalArgumentException.class, writer::afterPropertiesSet);
-		Assertions.assertEquals("Parquet is not supported", actual.getMessage());
-
 		// orc
 		writer.setWriteChannelConfig(channelBuilder.setFormatOptions(FormatOptions.orc()).build());
 		actual = Assertions.assertThrows(IllegalArgumentException.class, writer::afterPropertiesSet);
